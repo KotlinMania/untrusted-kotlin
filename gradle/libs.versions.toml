@@ -40,6 +40,7 @@ rust-lang-kotlin = { module = "io.github.kotlinmania:rust-lang-kotlin", version.
 untrusted-commonMain = [
   "kotlinx-coroutines-core",
   "collections-immutable",
+  "rust-lang-kotlin",
 ]
 rust-lang-commonMain = [
   "rust-lang-kotlin",
