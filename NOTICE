@@ -1,0 +1,7 @@
+untrusted-kotlin
+
+This Kotlin Multiplatform port takes the upstream Rust crate files from:
+  https://github.com/briansmith/untrusted
+
+Upstream files mirrored here:
+  LICENSE.txt - copied unchanged from the upstream untrusted 0.9.0 crate.
