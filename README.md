@@ -10,10 +10,11 @@ This is a Kotlin Multiplatform line-by-line transliteration port of [`briansmith
 
 ### Porting status
 
-This is an **in-progress port** at its first step. The Kotlin here is the unedited output of `rust-kotlin.kexe` over `untrusted` `0.9.0`, whose source is in `tmp/untrusted-0.9.0/`. The library compiles; its tests do not compile yet, so nothing in it has been run. The goal is feature parity with the upstream Rust crate while providing a native Kotlin Multiplatform API. Where a Kotlin file carries a `// port-lint: source <path>` header, it names the upstream Rust file it was translated from, so the AST-distance tool can track provenance.
+This is an **in-progress port** at its first step. The Kotlin here is the unedited output of `rust-kotlin.kexe` over `untrusted` `0.9.0`, whose source is in `tmp/untrusted-0.9.0/`. The library and its tests compile for every target; twelve of the thirteen upstream tests pass and one fails. The goal is feature parity with the upstream Rust crate while providing a native Kotlin Multiplatform API. Where a Kotlin file carries a `// port-lint: source <path>` header, it names the upstream Rust file it was translated from, so the AST-distance tool can track provenance.
 
-- The library compiles for the common metadata, the JVM, macOS arm64 and JS (`./gradlew compileCommonMainKotlinMetadata compileKotlinJvm compileKotlinMacosArm64 compileKotlinJs`). No other target has been compiled.
-- The tests translated from `tests/tests.rs` do not compile: `./gradlew compileTestKotlinJvm` reports 19 errors, all from the translator's output (board card `t_d2251f5f`).
+- The library and the tests translated from `tests/tests.rs` compile for all seventeen targets (`./gradlew publicationCheck --continue`).
+- Twelve of the thirteen upstream tests pass on the JVM, JS (Node and a browser), wasmJs, wasmWasi, macOS arm64, the iOS, tvOS and watchOS simulators, the Android host and an Android emulator. `size_assumptions` fails on each: it asserts that a pointer and `usize` have the same size, and the translator lays `usize` out in 4 bytes and a pointer in 8 (board card `t_8ad6c6cb`). The Linux and Windows tests are compiled and not run on this host.
+- `publicationCheck` does not pass, so nothing is published: besides that test, detekt reports unused imports and unused or needlessly mutable locals in the generated code (board card `t_93ab68f9`), and the code is the translator's output as written, before `ktlintFormat`.
 - It resolves `rust-lang-kotlin` 0.4.6 from Maven Local (`maven.properties`), where that version is published until Maven Central takes releases again.
 
 ---

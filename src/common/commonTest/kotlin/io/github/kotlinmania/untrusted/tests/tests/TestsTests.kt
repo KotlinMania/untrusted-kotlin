@@ -33,12 +33,12 @@ public class TestsTests {
         val INPUTS: List<List<UByte>> = listOf("".encodeToByteArray().map { it.toUByte() }, "foo".encodeToByteArray().map { it.toUByte() })
         for (input in INPUTS) {
             val input1 = Input.from(input)
-            check(RustAllocString.from("$input1") == "Input")
+            check((RustAllocString.from("$input1")).asStr() == "Input")
             input1
-                .readAll(EndOfInput, { r ->
-                    check(RustAllocString.from("$r") == "Reader")
+                .readAll(EndOfInput(), { r ->
+                    check((RustAllocString.from("$r")).asStr() == "Reader")
                     r.skipToEnd()
-                    check(RustAllocString.from("$r") == "Reader")
+                    check((RustAllocString.from("$r")).asStr() == "Reader")
                     Result.Ok<Unit, Any?>(Unit)
                 })
                 .unwrap()
@@ -78,10 +78,10 @@ public class TestsTests {
     @kotlin.test.Test
     public fun testInputReadAll() {
         val input = Input.from("foo".encodeToByteArray().map { it.toUByte() })
-        val result = input.readAll(EndOfInput, { input1 ->
-            check(102u.toUByte() == when (val tryResult = input1.readByte()) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return Result.Err(tryResult.errValue()) })
-            check(111u.toUByte() == when (val tryResult = input1.readByte()) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return Result.Err(tryResult.errValue()) })
-            check(111u.toUByte() == when (val tryResult = input1.readByte()) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return Result.Err(tryResult.errValue()) })
+        val result = input.readAll(EndOfInput(), closure@{ input1 ->
+            check(102u.toUByte() == when (val tryResult = input1.readByte()) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return@closure Result.Err(tryResult.errValue()) })
+            check(111u.toUByte() == when (val tryResult = input1.readByte()) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return@closure Result.Err(tryResult.errValue()) })
+            check(111u.toUByte() == when (val tryResult = input1.readByte()) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return@closure Result.Err(tryResult.errValue()) })
             check(input1.atEnd())
             Result.Ok<Unit, Any?>(Unit)
         })
@@ -91,17 +91,17 @@ public class TestsTests {
     @kotlin.test.Test
     public fun testInputReadAllUnconsume() {
         val input = Input.from("foo".encodeToByteArray().map { it.toUByte() })
-        val result = input.readAll(EndOfInput, { input1 ->
-            check(102u.toUByte() == when (val tryResult = input1.readByte()) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return Result.Err(tryResult.errValue()) })
+        val result = input.readAll(EndOfInput(), closure1@{ input1 ->
+            check(102u.toUByte() == when (val tryResult = input1.readByte()) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return@closure1 Result.Err(tryResult.errValue()) })
             check(!input1.atEnd())
             Result.Ok<Unit, Any?>(Unit)
         })
-        check((result).rustEquals(Result.Err(EndOfInput)))
+        check((result).rustEquals(Result.Err(EndOfInput())))
     }
 
     @kotlin.test.Test
     public fun testInputAsSliceLessSafe() {
-        val slice = "foo".encodeToByteArray()
+        val slice = "foo".encodeToByteArray().map { it.toUByte() }
         val input = Input.from(slice)
         check(input.asSliceLessSafe() == slice)
     }
@@ -109,9 +109,9 @@ public class TestsTests {
     @kotlin.test.Test
     public fun usingReaderAfterSkipAndGetErrorReturnsErrorMustNotPanic() {
         val input = Input.from(listOf())
-        val r = input.readAll(EndOfInput, { input1 ->
+        val r = input.readAll(EndOfInput(), { input1 ->
             val r = input1.readBytes(1)
-            check(r.unwrapErr() == EndOfInput)
+            check(r.unwrapErr() == EndOfInput())
             Result.Ok(input1.readBytesToEnd())
         })
         // "Use" r. The value of `r` is undefined here.
@@ -133,12 +133,12 @@ public class TestsTests {
     @kotlin.test.Test
     public fun testVecInto() {
         val vec = Vec.fromElem(0u.toUByte(), 0, PrimitiveLayouts.U8)
-        val x: Input = ((vec).asSlice()).into()
+        val x: Input = Input.fromUByteSlice(((vec).asSlice()))
     }
 
     @kotlin.test.Test
     public fun testFromSlice() {
         val slice: List<UByte> = listOf(0u.toUByte())
-        val x: Input = slice.into()
+        val x: Input = Input.fromUByteSlice(slice)
     }
 }
