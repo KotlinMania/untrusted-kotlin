@@ -65,6 +65,8 @@ public open class Input(
 
     public open fun intoValue(): Slice = this.value
 
+    override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
+
     public companion object {
         /**
          * Construct a new `Input` for the given input `bytes`.

@@ -126,6 +126,8 @@ public open class Reader(
         this.readBytesToEnd()
     }
 
+    override fun toString(): String = StringBuilder().also { this.fmt(it) }.toString()
+
     public companion object {
         /**
          * Construct a new Reader for the given input. Use `readAll` or
