@@ -14,7 +14,8 @@ This is an **in-progress port** at its first step. The Kotlin here is the unedit
 
 - The library and the tests translated from `tests/tests.rs` compile for all seventeen targets (`./gradlew publicationCheck --continue`).
 - Twelve of the thirteen upstream tests pass on the JVM, JS (Node and a browser), wasmJs, wasmWasi, macOS arm64, the iOS, tvOS and watchOS simulators, the Android host and an Android emulator. `size_assumptions` fails on each: it asserts that a pointer and `usize` have the same size, and the translator lays `usize` out in 4 bytes and a pointer in 8 (board card `t_8ad6c6cb`). The Linux and Windows tests are compiled and not run on this host.
-- `publicationCheck` does not pass, so nothing is published: besides that test, detekt reports unused imports and unused or needlessly mutable locals in the generated code (board card `t_93ab68f9`), and the code is the translator's output as written, before `ktlintFormat`.
+- `publicationCheck` does not pass: besides that test, detekt reports unused imports and unused or needlessly mutable locals in the generated code (board card `t_93ab68f9`), and the code is the translator's output as written, before `ktlintFormat`.
+- Version 0.1.1 is in Maven Local on the machine that built it, published with that check skipped (`./gradlew publishToMavenLocal -x publicationCheck`) so the ports that depend on it can be built there. It is not on Maven Central.
 - It resolves `rust-lang-kotlin` 0.4.6 from Maven Local (`maven.properties`), where that version is published until Maven Central takes releases again.
 
 ---
