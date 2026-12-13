@@ -3,11 +3,7 @@ package io.github.kotlinmania.untrusted.input
 
 import io.github.kotlinmania.rustlang.core.fmt.DebugStruct
 import io.github.kotlinmania.rustlang.core.fmt.Error
-import io.github.kotlinmania.rustlang.core.mem.NativeHandleTypeLayout
-import io.github.kotlinmania.rustlang.core.ptr.constptr.len
-import io.github.kotlinmania.rustlang.core.ptr.nonnull.NonNull
 import io.github.kotlinmania.rustlang.core.result.Result
-import io.github.kotlinmania.rustlang.core.slice.asPtr
 import io.github.kotlinmania.rustlang.core.slice.len
 import io.github.kotlinmania.rustlang.core.str.len
 import io.github.kotlinmania.untrusted.nopanic.Slice
@@ -53,7 +49,7 @@ public open class Input(
      */
     public open fun <R, E> readAll(incompleteRead: E, read: (Reader) -> Result<R, E>): Result<R, E> {
         val input = Reader.new(this)
-        val result = when (val tryResult = read(NonNull.from(input).asPtr().asConstPtr(), typeLayoutT = NativeHandleTypeLayout<Input>())) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return Result.Err<R, E>(tryResult.errValue()) }
+        val result = when (val tryResult = read(input)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<R, E>(tryResult.errValue()) }
         return if (input.atEnd()) {
             Result.Ok<R, E>(result)
         } else {

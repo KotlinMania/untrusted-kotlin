@@ -16,7 +16,7 @@ public open class Slice(
 
     public open fun get(i: Int): UByte? = this.bytes.getOrNull(i)
 
-    public open fun subslice(r: Range<Int>): Slice? = this.bytes.getOrNull(r)?.let({ bytes -> Slice(bytes = bytes) })
+    public open fun subslice(r: Range<Int>): Slice? = run { val rRecv = this.bytes; val rArg = r; val rStart = rArg.start; val rEnd = rArg.end; if (rStart in 0..rEnd && rEnd <= rRecv.size) rRecv.subList(rStart, rEnd) else null }?.let({ bytes -> Slice(bytes = bytes) })
 
     public open fun isEmpty(): Boolean = this.bytes.isEmpty()
 
