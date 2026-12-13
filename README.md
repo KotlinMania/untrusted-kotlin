@@ -12,7 +12,7 @@ This is a Kotlin Multiplatform line-by-line transliteration port of [`briansmith
 
 This is an **in-progress port** at its first step. The Kotlin here is the unedited output of `rust-kotlin.kexe` over `untrusted` `0.9.0`, whose source is in `tmp/untrusted-0.9.0/`. The library compiles; its tests do not compile yet, so nothing in it has been run. The goal is feature parity with the upstream Rust crate while providing a native Kotlin Multiplatform API. Where a Kotlin file carries a `// port-lint: source <path>` header, it names the upstream Rust file it was translated from, so the AST-distance tool can track provenance.
 
-- The library compiles on the JVM and on macOS arm64 (`./gradlew compileKotlinJvm`, `./gradlew compileKotlinMacosArm64`). No other target has been compiled.
+- The library compiles for the common metadata, the JVM, macOS arm64 and JS (`./gradlew compileCommonMainKotlinMetadata compileKotlinJvm compileKotlinMacosArm64 compileKotlinJs`). No other target has been compiled.
 - The tests translated from `tests/tests.rs` do not compile: `./gradlew compileTestKotlinJvm` reports 19 errors, all from the translator's output (board card `t_d2251f5f`).
 - It resolves `rust-lang-kotlin` 0.4.6 from Maven Local (`maven.properties`), where that version is published until Maven Central takes releases again.
 
