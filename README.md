@@ -10,9 +10,11 @@ This is a Kotlin Multiplatform line-by-line transliteration port of [`briansmith
 
 ### Porting status
 
-This is an **in-progress port** at its first step. The Kotlin here is the unedited first pass of `rust-kotlin.kexe` over `untrusted` `0.9.0`, whose source is in `tmp/untrusted-0.9.0/`. It does not compile yet and has not been tested. The goal is feature parity with the upstream Rust crate while providing a native Kotlin Multiplatform API. Where a Kotlin file carries a `// port-lint: source <path>` header, it names the upstream Rust file it was translated from, so the AST-distance tool can track provenance.
+This is an **in-progress port** at its first step. The Kotlin here is the unedited output of `rust-kotlin.kexe` over `untrusted` `0.9.0`, whose source is in `tmp/untrusted-0.9.0/`. The library compiles; its tests do not compile yet, so nothing in it has been run. The goal is feature parity with the upstream Rust crate while providing a native Kotlin Multiplatform API. Where a Kotlin file carries a `// port-lint: source <path>` header, it names the upstream Rust file it was translated from, so the AST-distance tool can track provenance.
 
-- It does not compile yet: `./gradlew compileKotlinJvm` reports 18 errors in four files, all from the translator's output (board card `t_73477d80`).
+- The library compiles on the JVM and on macOS arm64 (`./gradlew compileKotlinJvm`, `./gradlew compileKotlinMacosArm64`). No other target has been compiled.
+- The tests translated from `tests/tests.rs` do not compile: `./gradlew compileTestKotlinJvm` reports 19 errors, all from the translator's output (board card `t_d2251f5f`).
+- It resolves `rust-lang-kotlin` 0.4.6 from Maven Local (`maven.properties`), where that version is published until Maven Central takes releases again.
 
 ---
 

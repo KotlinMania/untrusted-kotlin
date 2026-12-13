@@ -8,10 +8,7 @@ import io.github.kotlinmania.rustlang.core.mem.StructLayout
 import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.num.checkedAdd
 import io.github.kotlinmania.rustlang.core.ops.range.Range
-import io.github.kotlinmania.rustlang.core.ptr.constptr.len
-import io.github.kotlinmania.rustlang.core.ptr.nonnull.NonNull
 import io.github.kotlinmania.rustlang.core.result.Result
-import io.github.kotlinmania.rustlang.core.slice.asPtr
 import io.github.kotlinmania.rustlang.core.slice.len
 import io.github.kotlinmania.rustlang.core.str.len
 import io.github.kotlinmania.untrusted.input.Input
@@ -88,7 +85,7 @@ public open class Reader(
      */
     public open fun readBytes(numBytes: Int): Result<Input, EndOfInput> {
         val newI = when (val tryResult = (this.i.checkedAdd(numBytes)?.let { Result.Ok<Int, EndOfInput>(it) } ?: Result.Err<Int, EndOfInput>(EndOfInput()))) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return Result.Err<Input, EndOfInput>(tryResult.errValue()) }
-        val ret = when (val tryResult = (this.input.subslice(Range(start = this.i, end = newI))?.let({ From.from(it) })?.let { Result.Ok<Any, EndOfInput>(it) } ?: Result.Err<Any, EndOfInput>(EndOfInput()))) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return Result.Err<Input, EndOfInput>(tryResult.errValue()) }
+        val ret = when (val tryResult = (this.input.subslice(Range(start = this.i, end = newI))?.let({ Input.from(it) })?.let { Result.Ok<Input, EndOfInput>(it) } ?: Result.Err<Input, EndOfInput>(EndOfInput()))) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return Result.Err<Input, EndOfInput>(tryResult.errValue()) }
         this.i = newI
         return Result.Ok<Input, EndOfInput>(ret)
     }
@@ -109,8 +106,8 @@ public open class Reader(
      */
     public open fun <R, E> readPartial(read: (Reader) -> Result<R, E>): Result<Pair<Input, R>, E> {
         val start = this.i
-        val r = when (val tryResult = read(NonNull.from(this).asPtr().asConstPtr())) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return Result.Err<Pair<Input, R>, E>(tryResult.errValue()) }
-        val bytesRead = this.input.subslice(Range(start = start, end = this.i))!!.into()
+        val r = when (val tryResult = read(this)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Pair<Input, R>, E>(tryResult.errValue()) }
+        val bytesRead = Input.from(this.input.subslice(Range(start = start, end = this.i))!!)
         return Result.Ok<Pair<Input, R>, E>(Pair(bytesRead, r))
     }
 
@@ -120,7 +117,7 @@ public open class Reader(
      * Returns `Ok(i)` if there are at least `numBytes` of input remaining,
      * and `Err(EndOfInput)` otherwise.
      */
-    public open fun skip(numBytes: Int): Result<Unit, EndOfInput> = this.readBytes(numBytes).map({ Unit })
+    public open fun skip(numBytes: Int): Result<Unit, EndOfInput> = this.readBytes(numBytes).map({})
 
     /**
      * Skips the reader to the end of the input.

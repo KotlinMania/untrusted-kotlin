@@ -1,8 +1,6 @@
 package io.github.kotlinmania.untrusted
 
-import io.github.kotlinmania.rustlang.core.ptr.nonnull.NonNull
 import io.github.kotlinmania.rustlang.core.result.Result
-import io.github.kotlinmania.rustlang.core.slice.asPtr
 import io.github.kotlinmania.untrusted.input.Input
 import io.github.kotlinmania.untrusted.reader.Reader
 
@@ -17,7 +15,7 @@ public fun <R, E> readAllOptional(input: Input?, incompleteRead: E, read: (Reade
         else -> {
             val input1 = input
             var input2 = Reader.new(input1)
-            val result = when (val tryResult = read(NonNull.from(input2).asPtr().asConstPtr())) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return Result.Err<R, E>(tryResult.errValue()) }
+            val result = when (val tryResult = read(input2)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<R, E>(tryResult.errValue()) }
             if (input2.atEnd()) {
                 Result.Ok<R, E>(result)
             } else {
