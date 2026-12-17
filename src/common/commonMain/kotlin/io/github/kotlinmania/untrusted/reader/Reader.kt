@@ -1,6 +1,7 @@
 // port-lint: source reader.rs
 package io.github.kotlinmania.untrusted.reader
 
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.fmt.DebugStruct
 import io.github.kotlinmania.rustlang.core.fmt.Error
 import io.github.kotlinmania.rustlang.core.mem.ReprKind
@@ -9,8 +10,7 @@ import io.github.kotlinmania.rustlang.core.mem.StructTypeLayout
 import io.github.kotlinmania.rustlang.core.num.checkedAdd
 import io.github.kotlinmania.rustlang.core.ops.range.Range
 import io.github.kotlinmania.rustlang.core.result.Result
-import io.github.kotlinmania.rustlang.core.slice.len
-import io.github.kotlinmania.rustlang.core.str.len
+import io.github.kotlinmania.rustlang.core.toUsize
 import io.github.kotlinmania.untrusted.input.Input
 import io.github.kotlinmania.untrusted.nopanic.Slice
 
@@ -28,7 +28,7 @@ import io.github.kotlinmania.untrusted.nopanic.Slice
  */
 public open class Reader(
     public var input: Slice,
-    public var i: Int,
+    public var i: Usize,
 ) {
     /**
      * Avoids writing the value or position to avoid creating a side channel,
@@ -70,7 +70,7 @@ public open class Reader(
             null -> Result.Err<UByte, EndOfInput>(EndOfInput())
             else -> {
                 val b = matchVal
-                this.i += 1
+                this.i += 1u
                 // safe from overflow; see Input.from().
                 Result.Ok<UByte, EndOfInput>(b)
             }
@@ -83,9 +83,24 @@ public open class Reader(
      * Returns `Ok(i)` if there are at least `numBytes` of input remaining,
      * and `Err(EndOfInput)` otherwise.
      */
-    public open fun readBytes(numBytes: Int): Result<Input, EndOfInput> {
-        val newI = when (val tryResult = (this.i.checkedAdd(numBytes)?.let { Result.Ok<Int, EndOfInput>(it) } ?: Result.Err<Int, EndOfInput>(EndOfInput()))) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return Result.Err<Input, EndOfInput>(tryResult.errValue()) }
-        val ret = when (val tryResult = (this.input.subslice(Range(start = this.i, end = newI))?.let({ Input.from(it) })?.let { Result.Ok<Input, EndOfInput>(it) } ?: Result.Err<Input, EndOfInput>(EndOfInput()))) { is Result.Ok<*, *> -> tryResult.okValue(); is Result.Err<*, *> -> return Result.Err<Input, EndOfInput>(tryResult.errValue()) }
+    public open fun readBytes(numBytes: Usize): Result<Input, EndOfInput> {
+        val newI =
+            when (val tryResult = (this.i.checkedAdd(numBytes)?.let { Result.Ok<Usize, EndOfInput>(it) } ?: Result.Err<Usize, EndOfInput>(EndOfInput()))) {
+                is Result.Ok<*, *> -> tryResult.okValue()
+                is Result.Err<*, *> -> return Result.Err<Input, EndOfInput>(tryResult.errValue())
+            }
+        val ret =
+            when (
+                val tryResult = (
+                    this.input
+                        .subslice(Range(start = this.i, end = newI))
+                        ?.let({ Input.from(it) })
+                        ?.let { Result.Ok<Input, EndOfInput>(it) } ?: Result.Err<Input, EndOfInput>(EndOfInput())
+                )
+            ) {
+                is Result.Ok<*, *> -> tryResult.okValue()
+                is Result.Err<*, *> -> return Result.Err<Input, EndOfInput>(tryResult.errValue())
+            }
         this.i = newI
         return Result.Ok<Input, EndOfInput>(ret)
     }
@@ -106,7 +121,11 @@ public open class Reader(
      */
     public open fun <R, E> readPartial(read: (Reader) -> Result<R, E>): Result<Pair<Input, R>, E> {
         val start = this.i
-        val r = when (val tryResult = read(this)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<Pair<Input, R>, E>(tryResult.errValue()) }
+        val r =
+            when (val tryResult = read(this)) {
+                is Result.Ok -> tryResult.okValue()
+                is Result.Err -> return Result.Err<Pair<Input, R>, E>(tryResult.errValue())
+            }
         val bytesRead = Input.from(this.input.subslice(Range(start = start, end = this.i))!!)
         return Result.Ok<Pair<Input, R>, E>(Pair(bytesRead, r))
     }
@@ -117,7 +136,7 @@ public open class Reader(
      * Returns `Ok(i)` if there are at least `numBytes` of input remaining,
      * and `Err(EndOfInput)` otherwise.
      */
-    public open fun skip(numBytes: Int): Result<Unit, EndOfInput> = this.readBytes(numBytes).map({})
+    public open fun skip(numBytes: Usize): Result<Unit, EndOfInput> = this.readBytes(numBytes).map({})
 
     /**
      * Skips the reader to the end of the input.
@@ -133,7 +152,7 @@ public open class Reader(
          * Construct a new Reader for the given input. Use `readAll` or
          * `readAllOptional` instead of `Reader.new` whenever possible.
          */
-        public fun new(input: Input): Reader = Reader(input = input.intoValue(), i = 0)
+        public fun new(input: Input): Reader = Reader(input = input.intoValue(), i = 0u.toUsize())
     }
 }
 
@@ -148,7 +167,7 @@ public open class EndOfInput {
 
     override fun hashCode(): Int = 0
 
-    override fun toString(): String = "EndOfInput()"
+    override fun toString(): String = "EndOfInput"
 
     public companion object {
         public val TYPE_LAYOUT: StructTypeLayout<EndOfInput> =

@@ -1,11 +1,10 @@
 // port-lint: source input.rs
 package io.github.kotlinmania.untrusted.input
 
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.fmt.DebugStruct
 import io.github.kotlinmania.rustlang.core.fmt.Error
 import io.github.kotlinmania.rustlang.core.result.Result
-import io.github.kotlinmania.rustlang.core.slice.len
-import io.github.kotlinmania.rustlang.core.str.len
 import io.github.kotlinmania.untrusted.nopanic.Slice
 import io.github.kotlinmania.untrusted.reader.Reader
 
@@ -40,7 +39,7 @@ public open class Input(
     /**
      * Returns the length of the `Input`.
      */
-    public open fun len(): Int = this.value.len()
+    public open fun len(): Usize = this.value.len()
 
     /**
      * Calls `read` with the given input as a `Reader`, ensuring that `read`
@@ -49,7 +48,11 @@ public open class Input(
      */
     public open fun <R, E> readAll(incompleteRead: E, read: (Reader) -> Result<R, E>): Result<R, E> {
         val input = Reader.new(this)
-        val result = when (val tryResult = read(input)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<R, E>(tryResult.errValue()) }
+        val result =
+            when (val tryResult = read(input)) {
+                is Result.Ok -> tryResult.okValue()
+                is Result.Err -> return Result.Err<R, E>(tryResult.errValue())
+            }
         return if (input.atEnd()) {
             Result.Ok<R, E>(result)
         } else {
@@ -75,8 +78,8 @@ public open class Input(
             // This limit is important for avoiding integer overflow. In particular,
             // `Reader` assumes that an `i + 1> i` if `input.value.get(i)` does
             // not return `None`. According to the Rust language reference, the
-            // maximum object size is `core.Long.MAX`, and in practice it is
-            // impossible to create an object of size `core.Int.MAX` or larger.
+            // maximum object size is `core.Isize.MAX`, and in practice it is
+            // impossible to create an object of size `core.Usize.MAX` or larger.
             return Input(value = Slice.new(bytes))
         }
 
