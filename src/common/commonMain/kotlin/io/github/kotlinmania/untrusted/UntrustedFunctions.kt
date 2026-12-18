@@ -14,8 +14,12 @@ public fun <R, E> readAllOptional(input: Input?, incompleteRead: E, read: (Reade
         null -> read(null)
         else -> {
             val input1 = input
-            var input2 = Reader.new(input1)
-            val result = when (val tryResult = read(input2)) { is Result.Ok -> tryResult.okValue(); is Result.Err -> return Result.Err<R, E>(tryResult.errValue()) }
+            val input2 = Reader.new(input1)
+            val result =
+                when (val tryResult = read(input2)) {
+                    is Result.Ok -> tryResult.okValue()
+                    is Result.Err -> return Result.Err<R, E>(tryResult.errValue())
+                }
             if (input2.atEnd()) {
                 Result.Ok<R, E>(result)
             } else {

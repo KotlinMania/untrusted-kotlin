@@ -1,7 +1,10 @@
 // port-lint: source no_panic.rs
 package io.github.kotlinmania.untrusted.nopanic
 
+import io.github.kotlinmania.rustlang.core.Usize
 import io.github.kotlinmania.rustlang.core.ops.range.Range
+import io.github.kotlinmania.rustlang.core.slice.getOrNull
+import io.github.kotlinmania.rustlang.core.toUsize
 
 /**
  * A wrapper around a slice that exposes no functions that can panic.
@@ -14,13 +17,20 @@ public open class Slice(
 ) {
     public open fun clone(): Slice = Slice(bytes)
 
-    public open fun get(i: Int): UByte? = this.bytes.getOrNull(i)
+    public open fun get(i: Usize): UByte? = this.bytes.getOrNull(i)
 
-    public open fun subslice(r: Range<Int>): Slice? = run { val rRecv = this.bytes; val rArg = r; val rStart = rArg.start; val rEnd = rArg.end; if (rStart in 0..rEnd && rEnd <= rRecv.size) rRecv.subList(rStart, rEnd) else null }?.let({ bytes -> Slice(bytes = bytes) })
+    public open fun subslice(r: Range<Usize>): Slice? =
+        run {
+            val rRecv = this.bytes
+            val rArg = r
+            val rStart = rArg.start
+            val rEnd = rArg.end
+            if (rStart <= rEnd && rEnd <= rRecv.size.toUsize()) rRecv.subList(rStart.toIndex(), rEnd.toIndex()) else null
+        }?.let({ bytes -> Slice(bytes = bytes) })
 
     public open fun isEmpty(): Boolean = this.bytes.isEmpty()
 
-    public open fun len(): Int = this.bytes.size
+    public open fun len(): Usize = this.bytes.size.toUsize()
 
     public open fun asSliceLessSafe(): List<UByte> = this.bytes
 
